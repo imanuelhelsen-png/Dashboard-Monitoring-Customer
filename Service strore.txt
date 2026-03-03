@@ -1,0 +1,24 @@
+import axiosInstance from '../api/axiosInstance';
+import { type Printer, type PrintVolume, type UserUsage } from '../data';
+
+export const printerService = {
+  async getPrinters(): Promise<Printer[]> {
+    const response = await axiosInstance.get('/api/printers');
+    return response.data;
+  },
+
+  async getPrintVolume(range: string): Promise<PrintVolume[]> {
+    const response = await axiosInstance.get(`/api/volume?range=${range}`);
+    return response.data;
+  },
+
+  async getUsersUsage(): Promise<UserUsage[]> {
+    const response = await axiosInstance.get('/api/users/usage');
+    return response.data;
+  },
+
+  async updatePrinterStatus(id: string, status: string): Promise<Printer> {
+    const response = await axiosInstance.patch(`/api/printers/${id}`, { status });
+    return response.data;
+  }
+};

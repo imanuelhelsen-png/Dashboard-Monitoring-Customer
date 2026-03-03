@@ -1,0 +1,5 @@
+{
+  "name": "PrintWise Dashboard",
+  "description": "A comprehensive print monitoring dashboard for tracking printer usage, ink levels, and volume statistics.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,57 @@
+import { create } from 'zustand';
+import { printerService } from '../services/printerService';
+import { type Printer, type PrintVolume, type UserUsage } from '../data';
+
+interface PrinterState {
+  printers: Printer[];
+  volumeData: PrintVolume[];
+  users: UserUsage[];
+  isLoading: boolean;
+  error: string | null;
+
+  // Actions
+  fetchPrinters: () => Promise<void>;
+  fetchVolume: (range: string) => Promise<void>;
+  fetchUsers: () => Promise<void>;
+  setPrinters: (printers: Printer[]) => void;
+}
+
+export const usePrinterStore = create<PrinterState>((set) => ({
+  printers: [],
+  volumeData: [],
+  users: [],
+  isLoading: false,
+  error: null,
+
+  setPrinters: (printers) => set({ printers }),
+
+  fetchPrinters: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const printers = await printerService.getPrinters();
+      set({ printers, isLoading: false });
+    } catch (err: any) {
+      set({ error: err.message, isLoading: false });
+    }
+  },
+
+  fetchVolume: async (range: string) => {
+    set({ isLoading: true, error: null });
+    try {
+      const volumeData = await printerService.getPrintVolume(range);
+      set({ volumeData, isLoading: false });
+    } catch (err: any) {
+      set({ error: err.message, isLoading: false });
+    }
+  },
+
+  fetchUsers: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const users = await printerService.getUsersUsage();
+      set({ users, isLoading: false });
+    } catch (err: any) {
+      set({ error: err.message, isLoading: false });
+    }
+  },
+}));
