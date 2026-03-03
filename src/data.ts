@@ -87,8 +87,12 @@ export const MOCK_MONTHLY_DATA = [
 ];
 
 export const MOCK_USERS: UserUsage[] = [
-  { id: 'U001', name: 'Rizky', department: 'Marketing', bwPrints: 120, colorPrints: 85, totalPrints: 205 },
-  { id: 'U002', name: 'Helsen', department: 'Finance', bwPrints: 450, colorPrints: 10, totalPrints: 460 },
-  { id: 'U003', name: 'Agung Sudrajat', department: 'Design', bwPrints: 50, colorPrints: 320, totalPrints: 370 },
-  { id: 'U004', name: 'Ari', department: 'HR', bwPrints: 180, colorPrints: 45, totalPrints: 225 },
+  { id: 'U001', name: 'Rizky', department: 'IT', bwPrints: 120, colorPrints: 85, totalPrints: 205 },
+  { id: 'U002', name: 'Helsen', department: 'IT', bwPrints: 450, colorPrints: 10, totalPrints: 460 },
+  { id: 'U003', name: 'Agung Sudrajat', department: 'Sekre', bwPrints: 50, colorPrints: 320, totalPrints: 370 },
+  { id: 'U004', name: 'Ari', department: 'Hunter', bwPrints: 180, colorPrints: 45, totalPrints: 225 },
+  { id: 'U005', name: "Wawa", department: "BD", bwPrints: 80, colorPrints: 5, totalPrints: 85 },
+  { id: 'U006', name: "Fikri", department: "Finance", bwPrints: 520, colorPrints: 15, totalPrints: 535 },
+  { id: 'U007', name: "Yuni", department: "Human Capital", bwPrints: 200, colorPrints: 150, totalPrints: 350 },
+  { id: 'U008', name: "Rose", department: "Legal", bwPrints: 850, colorPrints: 0, totalPrints: 850 },
 ];

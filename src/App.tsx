@@ -13,8 +13,10 @@ import {
   History,
   Search,
   Bell,
-  Download
+  Download,
+  Calendar
 } from 'lucide-react';
+
 import { 
   BarChart, 
   Bar, 
@@ -128,13 +130,20 @@ const PrinterCard: React.FC<PrinterCardProps> = ({ printer }) => (
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [timeRange, setTimeRange] = useState('weekly');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [userSearch, setUserSearch] = useState('');
 
+  // --- LOGIKA JAVASCRIPT UNTUK MEMILIH DATA ---
   // --- LOGIKA JAVASCRIPT UNTUK MEMILIH DATA ---
   const getChartData = () => {
     if (timeRange === 'daily') {
       return MOCK_DAILY_DATA;
     } else if (timeRange === 'monthly') {
       return MOCK_MONTHLY_DATA;
+    } else if (timeRange === 'custom') {
+      // Nanti di sini kita bisa melakukan filter data asli berdasarkan startDate dan endDate
+      return MOCK_MONTHLY_DATA; // Sementara pakai data bulanan agar grafik tidak kosong
     } else {
       return MOCK_WEEKLY_DATA; // Default ke mingguan
     }
@@ -262,28 +271,54 @@ export default function App() {
                       <p className="text-xs text-slate-500">B&W vs. Color usage comparison</p>
                     </div>
                     {/* BAGIAN TOMBOL EXPORT DAN TIME RANGE YANG BARU */}
-            <div className="flex items-center gap-3">
-              <button 
-                onClick={handleExportReport}
-                className="flex items-center gap-2 px-4 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors shadow-sm"
-              >
-                <Download size={14} />
-                Export Data
-              </button>
+           {/* BAGIAN TOMBOL EXPORT DAN TIME RANGE YANG BARU */}
+            <div className="flex flex-col sm:flex-row items-end sm:items-center gap-3">
               
-              <div className="flex bg-slate-100 p-1 rounded-lg">
-                {['daily', 'weekly', 'monthly'].map((range) => (
-                  <button
-                    key={range}
-                    onClick={() => setTimeRange(range)}
-                    className={cn(
-                      "px-3 py-1.5 rounded-md text-xs font-bold capitalize transition-all",
-                      timeRange === range ? "bg-white text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-900"
-                    )}
-                  >
-                    {range}
-                  </button>
-                ))}
+              {/* === MUNCUL JIKA TOMBOL CUSTOM DIKLIK === */}
+              {timeRange === 'custom' && (
+                <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm animate-in fade-in zoom-in duration-200">
+                  <Calendar size={14} className="text-slate-400 ml-2" />
+                  <input 
+                    type="date" 
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="text-xs text-slate-600 outline-none bg-transparent cursor-pointer"
+                  />
+                  <span className="text-slate-300 text-xs font-bold">-</span>
+                  <input 
+                    type="date" 
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className="text-xs text-slate-600 outline-none bg-transparent cursor-pointer pr-1"
+                  />
+                </div>
+              )}
+              {/* ======================================== */}
+
+              <div className="flex items-center gap-3">
+                <button 
+                  onClick={handleExportReport}
+                  className="flex items-center gap-2 px-4 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors shadow-sm"
+                >
+                  <Download size={14} />
+                  Export Data
+                </button>
+                
+                <div className="flex bg-slate-100 p-1 rounded-lg">
+                  {/* Tambahkan kata 'custom' di dalam array di bawah ini */}
+                  {['daily', 'weekly', 'monthly', 'custom'].map((range) => (
+                    <button
+                      key={range}
+                      onClick={() => setTimeRange(range)}
+                      className={cn(
+                        "px-3 py-1.5 rounded-md text-xs font-bold capitalize transition-all",
+                        timeRange === range ? "bg-white text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-900"
+                      )}
+                    >
+                      {range}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
             {/* ------------------------------------- */}
@@ -390,6 +425,111 @@ export default function App() {
                 <PrinterCard key={printer.id} printer={printer} />
               ))}
             </div>
+          </motion.div>
+        )}
+
+        {/* ========================================= */}
+        {/* HALAMAN 3: USER USAGE (Pemakaian Karyawan) */}
+        {/* ========================================= */}
+        {activeTab === 'users' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            
+            {/* Header Halaman User */}
+            <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-900">Pemakaian Karyawan</h2>
+                <p className="text-slate-500 text-sm">Pantau aktivitas cetak seluruh karyawan secara detail.</p>
+              </div>
+              
+              <div className="flex items-center gap-3">
+                {/* Kotak Pencarian Karyawan */}
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                  <input 
+                    type="text" 
+                    placeholder="Cari nama karyawan..."
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                    className="pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all w-64 shadow-sm"
+                  />
+                </div>
+                {/* Tombol Export Khusus User */}
+                <button className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-sm font-bold hover:bg-slate-50 transition-colors shadow-sm">
+                  <Download size={16} />
+                  Export CSV
+                </button>
+              </div>
+            </header>
+
+            {/* Tabel Full Karyawan */}
+            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-slate-50/50">
+                    <tr className="text-left border-b border-slate-100">
+                      <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500">Karyawan</th>
+                      <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500">Departemen</th>
+                      <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500">Print Hitam Putih</th>
+                      <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500">Print Warna</th>
+                      <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Print</th>
+                      <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-50">
+                    {/* Logika Filter Pencarian */}
+                    {MOCK_USERS
+                      .filter(user => user.name.toLowerCase().includes(userSearch.toLowerCase()) || user.department.toLowerCase().includes(userSearch.toLowerCase()))
+                      .map((user) => (
+                      <tr key={user.id} className="group hover:bg-slate-50/50 transition-colors">
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-sm border border-indigo-100">
+                              {user.name.charAt(0)}
+                            </div>
+                            <div>
+                              <span className="block text-sm font-bold text-slate-900">{user.name}</span>
+                              <span className="block text-xs text-slate-500">ID: EMP-{user.id}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+                            {user.department}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium text-slate-600">{user.bwPrints} lbr</td>
+                        <td className="px-6 py-4 text-sm font-medium text-slate-600">
+                          <span className={user.colorPrints > 100 ? "text-rose-500 font-bold" : ""}>
+                            {user.colorPrints} lbr
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="px-3 py-1 bg-slate-100 rounded-lg text-sm font-bold text-slate-800">
+                            {user.totalPrints}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                            <span className="text-xs font-medium text-slate-600">Aktif</span>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    
+                    {/* Jika pencarian tidak ditemukan */}
+                    {MOCK_USERS.filter(user => user.name.toLowerCase().includes(userSearch.toLowerCase())).length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="px-6 py-8 text-center text-slate-500 text-sm">
+                          Tidak ada karyawan dengan nama "{userSearch}"
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
           </motion.div>
         )}
 
